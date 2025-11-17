@@ -9,6 +9,8 @@ const ExploreBtn = () => {
             <Image src='/icons/arrow-down.svg' alt="arrow-down" width={24} height={24}/>
         </a>
         {/* now in next commit we'll complete the homepage architechture, i got some stupid college stuff to do...oh snap i have external practicals today, alright SEEYA. */}
+        {/* see page.tsx of root. */}
+
     </button>
   )
 }

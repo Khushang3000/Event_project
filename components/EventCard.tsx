@@ -35,4 +35,22 @@ const EventCard = ({title, image, slug, location, date, time}: EventInfo) => {
 }
 
 // now in next commit we'll work on PostHog setup
+// so what is postHog really? it's an open source analytics and product insights platform that helps us track all these
+// with postHog we can automatically track user behaviour, see how different features are performing, monitor errors in real time and capture valuable metrics that guide feature development
+// with posthog we can actually develop a platform depending on user behaviour rather than pure intuition.
+// so go create an account in posthog. create organization, select all the products that we'd like to use, except llm analytics ofc. start with product analytics.
+// now comes the install step, click on nextjs. you get the ai setup wizard command that'll install it automatically so do it.
+// choose us as posthog cloud region, it'll authenticate you, install posthog-js posthog-node, authorize posthog from browser, try doing it two times the first time it gives claude error,
+// you can install the mcp server for posthog in editor. now select the tools that we want to enable. follow the steps it'll ask you for an api key for posthog mcp in vscode(if you selected vs code).
+// and now posthog is installed, now if you see it might have created a few new files instrumentation-client.ts, updated env and other files as well.
+// now as soon as posthog captures the first event within our application it'll let us know that on the setup/install page(posthog), so npm run dev and go on that page and you'll see that an event has been registered.
+// now from posthog, continue, next, continue with free plan(don't invite any teammates as they're not needed) and boom there's the dashboard.
+// on the left is our navbar allowing us to get to different parts of our dashboard. middle is the browser like environment where we can explore more features/insights of posthog. and on the right side(quick start) posthog guide.
+// go to the quick guide, skip inviting a team member. product analysis-save/create the first insight. this allows us to analyze user behaviour on our app.
+// now in the middle of the page you'll get the product analysis window. rename view count to home page view count, under the trends tab select pageview, total count
+// and below select line chart. once it's done, click save on the top right and that's our first insight(save it). now if you head over to home(in posthog itself(right side)), you'll see some insights created for us.(don't forget to refresh.)
+// and if you go to the dashboard tab(left side) you'll see myApp dashboard, and clicking on it you will see the insights,
+// you can also create a new dashboard and give it permissions to the viewcount and other insights. you can even add the insight that you just created.
+// now the last thing that we need to do is go to left sidebar, go to error tracking, enable exception autocapture. and now you'll see the errors occuring in the app from now on.
+// now posthog is implemented. next commit we'll integrate mongodb into our next app.
 export default EventCard

@@ -53,4 +53,11 @@ const EventCard = ({title, image, slug, location, date, time}: EventInfo) => {
 // you can also create a new dashboard and give it permissions to the viewcount and other insights. you can even add the insight that you just created.
 // now the last thing that we need to do is go to left sidebar, go to error tracking, enable exception autocapture. and now you'll see the errors occuring in the app from now on.
 // now posthog is implemented. next commit we'll integrate mongodb into our next app.
+
+// it's a highly flexible doc based nosql db that pairs extremely well with nextjs.
+// it stored data in a json format, so it's a natural fit for js and ts environment. we can structure data exactly the way frontend expects it.
+// go to mongodb atlas, organizations select or create an organization and within there create a new project. put yourself as the project owner. create a cluster(db), create deployment. then we'll have to create a db user.
+// now connection method. oh and allow access from anywhere or your device ip address. select nodejs driver on the next step and done. there'll be a connection string so copy and paste it in our app env.
+// MAKE SURE TO REPLACE THE PASSWORD WITH THAT WHAT WE USED TO GENERATE THE USER, YOU CAN GET THE PASSWORD FROM SECURITY QUICKSTART AND THEN USERPASSWORD ND SHI.
+// nd with that our serverless mongodb database is ready to use in next commit we'll use this database to implement the core features of the app.
 export default EventCard

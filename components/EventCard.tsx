@@ -60,4 +60,7 @@ const EventCard = ({title, image, slug, location, date, time}: EventInfo) => {
 // now connection method. oh and allow access from anywhere or your device ip address. select nodejs driver on the next step and done. there'll be a connection string so copy and paste it in our app env.
 // MAKE SURE TO REPLACE THE PASSWORD WITH THAT WHAT WE USED TO GENERATE THE USER, YOU CAN GET THE PASSWORD FROM SECURITY QUICKSTART AND THEN USERPASSWORD ND SHI.
 // nd with that our serverless mongodb database is ready to use in next commit we'll use this database to implement the core features of the app.
+// before we do that let's see a new tool warp.
+// it's an  all in one ai powered development environment, instead of memorizing commands and hopping between tools and documentation we just have to tell warp what to do in simple english and warp will do it automatically.
+// and the dev experience we get is awesome, but it's paid so yk what we'll do. you can learn more about it.
 export default EventCard

@@ -63,4 +63,19 @@ const EventCard = ({title, image, slug, location, date, time}: EventInfo) => {
 // before we do that let's see a new tool warp.
 // it's an  all in one ai powered development environment, instead of memorizing commands and hopping between tools and documentation we just have to tell warp what to do in simple english and warp will do it automatically.
 // and the dev experience we get is awesome, but it's paid so yk what we'll do. you can learn more about it.
+
+// now in this commit we work on a lil bit of system design. data modeling isn't about typing the schema, it's about understanding the problem domain.
+// and we keep asking ourselves some important questions untill the structure of our data designs itself. how? let's see it in action.
+// 1.What is the main entity in this application?
+// events-everything revolves around events in our application.
+// 2.What defines the event?
+// title, description and overview, image to make it visually appealing, where is it happening and when is it happening, maybe how is it happening(online offline hybrid), who's organizing it?, who is it for? maybe even a category so that people can search it for later
+// that's where tags would come in and for SEO frinedly urls we can use slug, which is a unique url safe identifier generated from the title. 
+// we're designing it on the real world requirements, that's how data modeling should always start.
+// 3.Now how do users interact with these events?
+// signup for them or book them, so we need to introduce a 2nd entity- Booking for that we also need to ask ourselves the same questions what do we need to store there?
+// we need to know which event was booked-reference to the eventId, who booked it-email, when the booking was made-createdAt/updatedAt.
+// now we've thought how the data will work in our application and that's exactly what we need to do! all the repetitive work of generating schemas, typescript interfaces, validation logic, prevalidation hooks can be written by ai.
+// that's the thing, we architect and ai implements
+// now firstly we npm i mongoose. we'll copy paste it in the next commit. oh and btw in mongodb atlas left sidebar/IP access list add a new address and allow access from anywhere.
 export default EventCard

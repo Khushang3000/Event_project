@@ -78,4 +78,10 @@ const EventCard = ({title, image, slug, location, date, time}: EventInfo) => {
 // now we've thought how the data will work in our application and that's exactly what we need to do! all the repetitive work of generating schemas, typescript interfaces, validation logic, prevalidation hooks can be written by ai.
 // that's the thing, we architect and ai implements
 // now firstly we npm i mongoose. we'll copy paste it in the next commit. oh and btw in mongodb atlas left sidebar/IP access list add a new address and allow access from anywhere.
+
+// now i woulda told you about coderabbit but it seems you already got it integrated in your github, so what is coderabbit? it is an ai code reviewer. reviewer not writer.
+// coding tools like copilot or claude help you write code 10 times faster but the review is still manual, that's where coderabbit steps in, it reviews the pull request you create and reviews the changes in your code.
+// you can choose to ignore them or embrace them and that's pretty much it. it not just does that, it also gives you the summary about what you did in the pr, gives you diagrams(sequence) and a lot more shi, it's helpful.
+// hell it also gives you prompts for ai agents to implement multiple features. you can paste those commands in copilot or claude or whatever you use.
+
 export default EventCard

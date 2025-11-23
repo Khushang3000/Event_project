@@ -84,4 +84,30 @@ const EventCard = ({title, image, slug, location, date, time}: EventInfo) => {
 // you can choose to ignore them or embrace them and that's pretty much it. it not just does that, it also gives you the summary about what you did in the pr, gives you diagrams(sequence) and a lot more shi, it's helpful.
 // hell it also gives you prompts for ai agents to implement multiple features. you can paste those commands in copilot or claude or whatever you use.
 
+// now in this commit we'll work on api routes in nextjs.
+// now we'll create events and fetch them from the db, and we're gonna use api routes for these. we could also use server actions for these as well.
+// so go ahead and create the api folder within app so api/events/route.ts go there after reading below.
+// tho if we were using server actions then:
+// Example: Server Action That Connects to a DB & Returns Data
+// app/actions/createUser.ts
+
+// (You can put it anywhere as long as it’s in the server environment)
+// "use server";
+
+// import { db } from "@/lib/db"; // example: drizzle, prisma, etc.
+
+// export async function createUser(name: string, email: string) {
+//   try {
+//     // Example DB insert
+//     const newUser = await db.user.create({
+//       data: { name, email }
+//     });
+
+//     return { success: true, user: newUser };
+//   } catch (err) {
+//     console.error("Create user error:", err);
+//     return { success: false, error: "Failed to create user." };
+//   }
+// }
+
 export default EventCard

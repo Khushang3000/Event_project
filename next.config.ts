@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  images: {
+    remotePatterns: [{protocol: "https", hostname: "res.cloudinary.com"}]//this is where the cloudinary images are stored.
+    // this will allow us to actually load the images comming from cloudinary.
+  },
   async rewrites() {
     return [
       {

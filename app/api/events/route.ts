@@ -95,3 +95,9 @@ export async function GET(){
     }
 }
 // nd that's it.
+// now we'll work on fetch api routes. basically we'll fetch the data from these api's in frontend.
+// but before go to env and make another variable called NEXT_PUBLIC for base url, notice how this and the posthog variables start with NEXT_PUBLIC, that's because NEXT_PUBLIC is a prefix which says that this variable will be available both on the client as well as the server side.
+// whereas if you don't put NEXT_PUBLIC then it will be accessible on the server side as it is more secured. such as mongodb uri for db and cloudinary where images are stored.
+// just make sure that most of the time the variables which have some secret keys inside them then they are to be made a server only env variable.
+// rn the baseurl will be localhost but when we deploy it we'll update that.
+// now go to the main root page for the app(frontend.)

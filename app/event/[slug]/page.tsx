@@ -1,18 +1,102 @@
+import BookEvent from '@/components/BookEvent';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import React from 'react'
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL!;
+
+// resusable components
+const EventDetailItem = ({icon, label, alt}: {icon: string; label: string; alt: string;})=>(
+  <div className='flex-row-gap-2 items-center'>
+    <Image src={icon} width={17} height={17} alt={alt}/>
+    <p>{label}</p>
+  </div>
+)
+
+const EventAgenda = ({agendaItems}: {agendaItems: string[]})=>(
+  <div className="agenda">
+    <h2>Agenda</h2>
+    <ul>
+      {agendaItems.map((item)=>(
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  </div>
+)
+
+const EventTags = ({ tags }: {tags: string[]})=>(
+  <div className="flex flex-row gap-1.5 flex-wrap">
+    {tags.map((tag)=>(
+      <div className="pill" key={tag}>{tag}</div>
+    ))}
+  </div>
+)
+
 // also that unsplash error, we can either delete that event from mongodb database or we can add unsplash as an image host in the next config file.
 const page = async ({params}:{params: Promise<{slug: string}>}) => {
     const {slug} = await params;
     const request = await fetch(`${baseUrl}/api/events/${slug}`);
 
-    const {event} = await request.json()
+    const {event: {description, image, overview, date, time, location, mode, agenda, audience, tags, organizer }} = await request.json()//destructuring desc,imag and more from event obeject using : {}
 
-    if(!event) return notFound();//this notFound is given to us by nextjs itself which redirects to the 404 page.
+    if(!description) return notFound();//this notFound is given to us by nextjs itself which redirects to the 404 page.
     // now in next commit we'll work on this event details page.
+
+    const bookings = 10;
   return (
     <section id="event">
-        <h1>Event details: {slug}</h1>
+      <div className='header'>
+      <h1>
+        Event Description
+      </h1>
+      <p>{description}</p>
+      </div>
+      <div className="details">
+        {/* left side - Event contents */}
+        <div className="content">
+          <Image src={image} alt="Event Banner" width={800} height={800} className='banner'/>
+          <section className="flex-col-gap-2">
+            <h2>Overview</h2>
+            <p>{overview}</p>
+          </section>
+
+          <section className="flex-col-gap-2">
+            <h2>Event Details</h2>
+            <EventDetailItem icon="/icons/calender.svg" alt="calender" label={date} />
+            <EventDetailItem icon="/icons/clock.svg" alt="clock" label={time} />
+            <EventDetailItem icon="/icons/pin.svg" alt="pin" label={location} />
+            <EventDetailItem icon="/icons/mode.svg" alt="mode" label={mode} />
+            <EventDetailItem icon="/icons/audience.svg" alt="audience" label={audience} />
+          </section>
+
+          {/* need to parse the data as it's comming as stringified. */}
+          <EventAgenda agendaItems={JSON.parse(agenda[0])}/>
+
+          <section className='flex-col-gap-2'>
+            <h2>About the Organizer</h2>
+            <p>{organizer}</p>
+          </section>
+
+          <EventTags tags={JSON.parse(tags[0])} />
+
+        </div>
+
+        {/* right side - Booking form */}
+        <aside className="booking">
+          <div className="signup-card">
+            <h2>Book Your Spot</h2>
+            {bookings > 0 ? (
+              <p className='text-sm'>
+                Join {bookings} people who have already booked their spot!
+              </p>
+            ): (
+              <p className='text-sm'>
+                Be the first to Book Your Spot
+              </p>
+            )}
+            <BookEvent />
+          </div>
+        </aside>
+      </div>
     </section>
   )
 }

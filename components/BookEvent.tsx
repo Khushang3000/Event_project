@@ -41,3 +41,9 @@ const BookEvent = () => {
 
 export default BookEvent
 // now in next commit we'll work on server actions. they're like api routes younger brother, a bit smaller and faster but a lot powerful.
+// server actions are async functions that are executed on the server and we can trigger them directly from the client side
+// MOST IMPORTANTLY THEY CAN BE USED IN CLIENT AND SERVER COMPONENTS TO HANDLE FORM SUBMISSINOS AND DATA MUTATIONS OR SIDE EFFECTS IN NEXTJS APPLICATIONS.
+// TO MAKE A FUNCTION A SERVER ACTION THEN USE "use server" directive at the top of the block of that function. or add "use server" on the top of the file that uses multiple serve actions.
+// go to lib/actions/event.actions.ts there we'll write a function that returns similar events by the slug.
+// read and understand all the serveraction shi we're doing to get similar events and come back.
+// now in next commit we'll work on caching.

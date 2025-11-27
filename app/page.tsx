@@ -72,7 +72,7 @@ const page = async () => {
         <h3>Featured Events</h3>
         <ul className="events w-fit h-fit">
           {events && events.length > 0 && events.map((event: IEvent)=>(//if events exist and their length is greater than 0 then only render these by mapping.
-            <li key={event.title} className="w-fit h-fit">
+            <li key={event.title} className="w-fit h-fit list-none">
               <EventCard {...event}/>
             </li>
         ))}

@@ -51,6 +51,13 @@ export async function Post(req: NextRequest){
 
         const buffer = Buffer.from(arrayBuffer)//converts the browser-style binary data (ArrayBuffer) into a Node.js Buffer, which is the format Node understands for file operations, DB storage, hashing, encryption, etc.
 
+        
+        // DOING ARRIFICATION OF TAGS.
+        let tags = JSON.parse(formData.get('tags') as string);//similarly we can get the agenda as it's also a stringified array.
+        let agenda = JSON.parse(formData.get('agenda') as string);//now go below righ before we create an event. we won't just pass the event but the spreaded properties of event.
+
+
+        
         const uploadResult = await new Promise((resolve, reject)=>{
             cloudinary.uploader.upload_stream({resource_type: 'image', folder: 'events'}, (error, result)=>{//this is the same folder that we created, go to cloudinary dashboard, assets folder nd there you'll see it.
                 if(error){// if there's error then return error
@@ -64,7 +71,14 @@ export async function Post(req: NextRequest){
 
 
         // creating event after the trycatch as if catch block is reached then it'll return anyways.
-        const createdEvent = await Event.create(event);//event creation
+        // const createdEvent = await Event.create(event);//event creation
+        const createdEvent = await Event.create({//updated: passing the spreaded properties of the event.
+            ...event,
+            tags: tags,//replacing event's tags and agenda with the newly parsed tags and agenda that we created above.
+            agenda: agenda
+            // and this way we're storing this in the right format. and since we did this we gotta stop parsing event agenda and tags in the event details page.
+            
+        });
 
         return NextResponse.json({message: "Event created successfully", event: createdEvent}, {status: 201})
     } catch (e) {

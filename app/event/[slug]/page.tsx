@@ -1,4 +1,7 @@
 import BookEvent from '@/components/BookEvent';
+import EventCard from '@/components/EventCard';
+import { IEvent } from '@/database';
+import { getSimilarEventsBySlug } from '@/lib/actions/event.actions';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import React from 'react'
@@ -42,6 +45,12 @@ const page = async ({params}:{params: Promise<{slug: string}>}) => {
     // now in next commit we'll work on this event details page.
 
     const bookings = 10;
+
+
+
+    // CALLING SERVER ACTIONS.
+    const similarEvents: IEvent[] = await getSimilarEventsBySlug(slug);//see, no need to even make a fetch request.
+    // see below in the return statement that we're using this similarEvents data.
   return (
     <section id="event">
       <div className='header'>
@@ -69,14 +78,17 @@ const page = async ({params}:{params: Promise<{slug: string}>}) => {
           </section>
 
           {/* need to parse the data as it's comming as stringified. */}
-          <EventAgenda agendaItems={JSON.parse(agenda[0])}/>
+          {/* <EventAgenda agendaItems={JSON.parse(agenda[0])}/> */}
+          <EventAgenda agendaItems={agenda}/>
 
           <section className='flex-col-gap-2'>
             <h2>About the Organizer</h2>
             <p>{organizer}</p>
           </section>
 
-          <EventTags tags={JSON.parse(tags[0])} />
+          {/* <EventTags tags={JSON.parse(tags[0])} /> */}
+          <EventTags tags={tags} />
+
 
         </div>
 
@@ -96,6 +108,23 @@ const page = async ({params}:{params: Promise<{slug: string}>}) => {
             <BookEvent />
           </div>
         </aside>
+      </div>
+
+      <div className="flex flex-col w-full gap-4 pt-20">
+        <h2>Similar Events</h2>
+        <div className="events">
+          {similarEvents.length>0?
+            similarEvents.map((similarEvent: IEvent)=>(
+              // destructuring all the properties from similarEvent and passing them as props.
+              // this won't show any events because our tags are in "" string format, as we're using formData so 
+              // what we're getting in eventcard as tag is "[...array_of_tags]" as the array that's being passed over is being serialized as a string.
+              // to fix this we can go to api/event/route.ts and right before the user uploads the file we can do the arrification of the string.
+              // so there right after the array buffer shit we can get tags.
+              <EventCard key={similarEvent.title} {...similarEvent}/>
+            )):
+            "No Similar Events"
+          }
+        </div>
       </div>
     </section>
   )

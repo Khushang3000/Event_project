@@ -1,6 +1,7 @@
 import EventCard from "@/components/EventCard"
 import ExploreBtn from "@/components/ExploreBtn"
 import { IEvent } from "@/database";
+import { cacheLife } from "next/cache";
 // import { events } from "@/lib/constants";
 // const events = [
 //   {
@@ -48,6 +49,11 @@ import { IEvent } from "@/database";
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL!;
 
 const page = async () => {
+  "use cache";
+  cacheLife("hours")//cached for an hour, i.e revalidation happens after an hour, nd this makes page to be loaded faster for other users.
+
+
+
   // in newer versions of nextjs the pages can be made asynchronous.
   const response = await fetch(`${baseUrl}/api/events`);
   const events = await response.json();

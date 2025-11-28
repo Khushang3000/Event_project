@@ -47,3 +47,11 @@ export default BookEvent
 // go to lib/actions/event.actions.ts there we'll write a function that returns similar events by the slug.
 // read and understand all the serveraction shi we're doing to get similar events and come back.
 // now in next commit we'll work on caching.
+// as our app grows one of the biggest performance wins we can get is caching, there's a "use cache" directive which can be used to cache pages, components, functions which leverages the compiler
+// to automatically generate cache keys whenver it(directive) is used.
+// for that to work tho, go to nextjs config and turn cacheComponents: true.
+// oh and this will also include partial prerendering support. there's cacheLife(as name suggest) and cacheTag(allows us to tag cached data for on demand invalidation, with that we can selectively purge(clear, remove) or revalidate specific cache entries without affecting other cache data.)
+// let's use them in the home page. 
+// with cacheTag() we can add multiple tags(till 128), and each tag can have 256characters at max(string)
+// it will be cached and whenever we need new data we simply call the revalidateTag().
+// now in next commit we'll work with postHog.

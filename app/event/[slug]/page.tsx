@@ -5,6 +5,9 @@ import { getSimilarEventsBySlug } from '@/lib/actions/event.actions';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import React from 'react'
+import { cacheLife } from 'next/cache';
+
+
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL!;
 
 // resusable components
@@ -36,10 +39,13 @@ const EventTags = ({ tags }: {tags: string[]})=>(
 
 // also that unsplash error, we can either delete that event from mongodb database or we can add unsplash as an image host in the next config file.
 const page = async ({params}:{params: Promise<{slug: string}>}) => {
+   'use cache';
+   cacheLife('hours');
+
     const {slug} = await params;
     const request = await fetch(`${baseUrl}/api/events/${slug}`);
 
-    const {event: {description, image, overview, date, time, location, mode, agenda, audience, tags, organizer }} = await request.json()//destructuring desc,imag and more from event obeject using : {}
+    const {event: {description, image, overview, date, time, location, mode, agenda, audience, tags, organizer, title, _id }} = await request.json()//destructuring desc,imag and more from event obeject using : {}
 
     if(!description) return notFound();//this notFound is given to us by nextjs itself which redirects to the 404 page.
     // now in next commit we'll work on this event details page.
@@ -105,7 +111,7 @@ const page = async ({params}:{params: Promise<{slug: string}>}) => {
                 Be the first to Book Your Spot
               </p>
             )}
-            <BookEvent />
+            <BookEvent eventId={_id} slug={slug}/>
           </div>
         </aside>
       </div>

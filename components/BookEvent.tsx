@@ -1,14 +1,36 @@
 "use client"
+import { createBooking } from '@/lib/actions/booking.actions';
+import posthog from 'posthog-js';
 import React from 'react'
 import { useState } from 'react';
 
 
-const BookEvent = () => {
+const BookEvent = ({eventId, slug}: {eventId: string; slug: string}) => {
 
     const [email, setEmail] = useState('');
     const [submitted, setSubmitted] = useState(false);
 
-    const handleSubmit = (e: React.FormEvent)=>{
+    const handleSubmit = async (e: React.FormEvent)=>{
+        e.preventDefault();
+
+        const {success} = await createBooking({eventId, slug, email})//now rn here we don't have emailId or slug, so we could either opt for a global state management solution(zustand or context)
+        // or we could see where BookEvent is called and pass eventId and slug as props(Details page.).
+        // we coulda made eventId as title or _id(mongoose document has it and our IEvent extends it.)
+        // now it'll either give success or error
+
+        if(success){
+            setSubmitted(true)
+            posthog.capture('Event Booked',{eventId, slug, email})
+        }else {
+            console.error("Booking Failed")
+            posthog.captureException("Booking Failed")
+            // now you'll be able to see shit in posthog
+            // you can see session replays(even an hour long ones)
+            // heatmaps - allow you to explore where your users are clicking.
+            // there's web vitals
+            // there's error tracking.
+        }
+
         e.preventDefault();//prevent default form submission on page reload.
 
         setTimeout(()=>{
@@ -54,4 +76,17 @@ export default BookEvent
 // let's use them in the home page. 
 // with cacheTag() we can add multiple tags(till 128), and each tag can have 256characters at max(string)
 // it will be cached and whenever we need new data we simply call the revalidateTag().
-// now in next commit we'll work with postHog.
+// now in next commit we'll work with postHog. if we wanna get more insights than just getting user tracking on the app or something, we gotta do some changes in the code.
+// so in this file(bookevent form), is where we actutally make connection from user email to the event itself.
+// so we'll create a new action booking.actions.ts.
+// see it and come back here and we will call that action in this file in the handleSubmit. and come back.
+// now there's one little problem, see when we turned on the cached components, due to the change in how nextjs handles partial pre-rendering.
+// now each component either has to be dynamic or cached. and if it is dynamic, it has to be wrapped with suspenses. go to event/[slug]/route.ts(Event Details page.)
+// there the component accessed data params, searchParams, or short-lived cache must be wrapped in suspense.
+// but for now we can just go there and make it a cache component, using 'use cache' and cacheLife()
+// now for the deployment, firstly when we go to nextconfig we gotta set
+// ignoreBuildErrors: true.
+// typescript: {
+//     ignoreBuildErrors: true
+// }
+// now in next commit we'll work on deployment as well as fixing the navbar routes.

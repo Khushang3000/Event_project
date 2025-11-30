@@ -90,3 +90,8 @@ export default BookEvent
 //     ignoreBuildErrors: true
 // }
 // now in next commit we'll work on deployment as well as fixing the navbar routes.
+// but before that we didn't wrap cacheComponents in suspense tags.
+// you can read much more in docs.
+// but first let's create another component, event-details.tsx, SEE IT.
+// now go to event/[slug]/page.tsx, see the changes we made, wrapping shit up in suspense nd more.
+// now in next commit we'll work on deployment or navbar fix.

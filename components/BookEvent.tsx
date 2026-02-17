@@ -1,67 +1,81 @@
-"use client"
+"use client";
+
 import { createBooking } from '@/lib/actions/booking.actions';
 import posthog from 'posthog-js';
-import React from 'react'
-import { useState } from 'react';
+import React, { useState } from 'react';
 
-
-const BookEvent = ({eventId, slug}: {eventId: string; slug: string}) => {
-
+const BookEvent = ({ eventId, slug }: { eventId: string; slug: string }) => {
     const [email, setEmail] = useState('');
     const [submitted, setSubmitted] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleSubmit = async (e: React.FormEvent)=>{
+    const validateEmail = (value: string) => /\S+@\S+\.\S+/.test(value);
+
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (isSubmitting) return;
 
-        const {success} = await createBooking({eventId, slug, email})//now rn here we don't have emailId or slug, so we could either opt for a global state management solution(zustand or context)
-        // or we could see where BookEvent is called and pass eventId and slug as props(Details page.).
-        // we coulda made eventId as title or _id(mongoose document has it and our IEvent extends it.)
-        // now it'll either give success or error
-
-        if(success){
-            setSubmitted(true)
-            posthog.capture('Event Booked',{eventId, slug, email})
-        }else {
-            console.error("Booking Failed")
-            posthog.captureException("Booking Failed")
-            // now you'll be able to see shit in posthog
-            // you can see session replays(even an hour long ones)
-            // heatmaps - allow you to explore where your users are clicking.
-            // there's web vitals
-            // there's error tracking.
+        if (!email || !validateEmail(email)) {
+            // lightweight client validation
+            alert('Please enter a valid email address');
+            return;
         }
 
-        e.preventDefault();//prevent default form submission on page reload.
+        setIsSubmitting(true);
 
-        setTimeout(()=>{
-            setSubmitted(true)
-        }, 1000)
-    }
-
-  return (
-    <div className='book-event'>
-        {submitted ? (
-            <p className='text-sm'>Thank You for Signing UP!</p>
-        ):
-        <form>
-            <div>
-                <label htmlFor="email">Email Address</label>
-                <input
-                type="email" 
-                value={email} 
-                onChange={(e)=>setEmail(e.target.value)}
-                id='email'
-                placeholder='Enter Your email address'
-                />
-            </div>
-            <button type='submit' className='button-submit' onSubmit={handleSubmit}>Submit</button>
-        </form>
+        try {
+            const { success } = await createBooking({ eventId, slug, email });
+            if (success) {
+                setSubmitted(true);
+                try {
+                    posthog.capture('Event Booked', { eventId, slug, email });
+                } catch (err) {
+                    console.warn('PostHog capture failed', err);
+                }
+            } else {
+                console.error('Booking Failed');
+                try {
+                    posthog.captureException('Booking Failed');
+                } catch (err) {
+                    console.warn('PostHog error capture failed', err);
+                }
+                alert('Booking failed. Please try again.');
+            }
+        } catch (err) {
+            console.error('Booking error', err);
+            alert('Something went wrong. Please try again later.');
+        } finally {
+            setIsSubmitting(false);
         }
-    </div>
-  )
-}
+    };
 
-export default BookEvent
+    return (
+        <div className="book-event">
+            {submitted ? (
+                <p className="text-sm">Thank you for signing up!</p>
+            ) : (
+                <form onSubmit={handleSubmit}>
+                    <div>
+                        <label htmlFor="email">Email Address</label>
+                        <input
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            id="email"
+                            placeholder="Enter your email address"
+                            required
+                        />
+                    </div>
+                    <button type="submit" className="button-submit" disabled={isSubmitting}>
+                        {isSubmitting ? 'Submitting...' : 'Submit'}
+                    </button>
+                </form>
+            )}
+        </div>
+    );
+};
+
+export default BookEvent;
 // now in next commit we'll work on server actions. they're like api routes younger brother, a bit smaller and faster but a lot powerful.
 // server actions are async functions that are executed on the server and we can trigger them directly from the client side
 // MOST IMPORTANTLY THEY CAN BE USED IN CLIENT AND SERVER COMPONENTS TO HANDLE FORM SUBMISSINOS AND DATA MUTATIONS OR SIDE EFFECTS IN NEXTJS APPLICATIONS.

@@ -1,38 +1,35 @@
 // import React from 'react' not required.
 
-import Link from "next/link";
-import Image from "next/image";
-import { EventInfo } from "@/lib/constants";
+import Link from 'next/link';
+import Image from 'next/image';
+import { EventInfo } from '@/lib/constants';
 
+const EventCard = ({ title, image, slug, location, date, time }: EventInfo) => {
+    return (
+        <Link href={`/event/${slug}`} className="event-card" aria-label={`View details for ${title}`}>
+            <Image src={image} alt={title || 'Event poster'} width={410} height={300} className="poster" />
 
-
-const EventCard = ({title, image, slug, location, date, time}: EventInfo) => {
-  return (
-    <Link href={'/events'} id='event-card'>
-        <Image src={image} alt={title} width={410} height={300} className="poster"/>
-
-        <div className="flex flex-row gap-2">
-            <Image src='/icons/pin.svg' alt='location' height={14} width={14}/>
-            <p>{location}</p>
-        </div>
-        <p className="title">{title}</p>
-
-        <div className="datetime">
-            <div>
-                <Image src="/icons/calendar.svg" alt="date" width={14} height={14} />
-                <p>{date}</p>
+            <div className="flex flex-row gap-2">
+                <Image src="/icons/pin.svg" alt="location" height={14} width={14} />
+                <p>{location}</p>
             </div>
-        </div>
-        <div className="datetime">
-            <div>
-                <Image src="/icons/clock.svg" alt="time" width={14} height={14} />
-                <p>{time}</p>
+            <p className="title">{title}</p>
+
+            <div className="datetime">
+                <div>
+                    <Image src="/icons/calendar.svg" alt="date" width={14} height={14} />
+                    <p>{date}</p>
+                </div>
             </div>
-        </div>
-         
-    </Link>
-  )
-}
+            <div className="datetime">
+                <div>
+                    <Image src="/icons/clock.svg" alt="time" width={14} height={14} />
+                    <p>{time}</p>
+                </div>
+            </div>
+        </Link>
+    );
+};
 
 // now in next commit we'll work on PostHog setup
 // so what is postHog really? it's an open source analytics and product insights platform that helps us track all these

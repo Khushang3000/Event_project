@@ -1,11 +1,10 @@
 import React from 'react'
-import {notFound} from "next/navigation";
-import {IEvent} from "@/database";
-import {getSimilarEventsBySlug} from "@/lib/actions/event.actions";
-import Image from "next/image";
-import BookEvent from "@/components/BookEvent";
-import EventCard from "@/components/EventCard";
-import {cacheLife} from "next/cache";
+import { notFound } from 'next/navigation';
+import { IEvent } from '@/database';
+import { getSimilarEventsBySlug } from '@/lib/actions/event.actions';
+import Image from 'next/image';
+import BookEvent from '@/components/BookEvent';
+import EventCard from '@/components/EventCard';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
@@ -35,11 +34,8 @@ const EventTags = ({ tags }: { tags: string[] }) => (
     </div>
 )
 
-const EventDetails = async ({ params }: { params: Promise<string> }) => {
-    // CACHING MECHANISMS!!!!
-    'use cache'
-    cacheLife('hours');
-    const slug = await params;
+const EventDetails = async ({ params }: { params: { slug: string } }) => {
+    const slug = params.slug;
 
     let event;
     try {
@@ -55,7 +51,7 @@ const EventDetails = async ({ params }: { params: Promise<string> }) => {
         }
 
         const response = await request.json();
-        event = response.event;
+        event = response?.event;
 
         if (!event) {
             return notFound();
@@ -67,11 +63,11 @@ const EventDetails = async ({ params }: { params: Promise<string> }) => {
 
     const { description, image, overview, date, time, location, mode, agenda, audience, tags, organizer } = event;
 
-    if(!description) return notFound();
+    if (!description) return notFound();
 
     const bookings = 10;
 
-    const similarEvents: IEvent[] = await getSimilarEventsBySlug(slug);
+    const similarEvents: IEvent[] = (await getSimilarEventsBySlug(slug)) || [];
 
     return (
         <section id="event">
@@ -83,7 +79,7 @@ const EventDetails = async ({ params }: { params: Promise<string> }) => {
             <div className="details">
                 {/*    Left Side - Event Content */}
                 <div className="content">
-                    <Image src={image} alt="Event Banner" width={800} height={800} className="banner" />
+                    <Image src={image || '/icons/placeholder.png'} alt="Event Banner" width={800} height={800} className="banner" />
 
                     <section className="flex-col-gap-2">
                         <h2>Overview</h2>
@@ -100,14 +96,14 @@ const EventDetails = async ({ params }: { params: Promise<string> }) => {
                         <EventDetailItem icon="/icons/audience.svg" alt="audience" label={audience} />
                     </section>
 
-                    <EventAgenda agendaItems={agenda} />
+                    <EventAgenda agendaItems={Array.isArray(agenda) ? agenda : []} />
 
                     <section className="flex-col-gap-2">
                         <h2>About the Organizer</h2>
                         <p>{organizer}</p>
                     </section>
 
-                    <EventTags tags={tags} />
+                    <EventTags tags={Array.isArray(tags) ? tags : []} />
                 </div>
 
                 {/*    Right Side - Booking Form */}
@@ -129,11 +125,15 @@ const EventDetails = async ({ params }: { params: Promise<string> }) => {
 
             <div className="flex w-full flex-col gap-4 pt-20">
                 <h2>Similar Events</h2>
-                <div className="events">
-                    {similarEvents.length > 0 && similarEvents.map((similarEvent: IEvent) => (
-                        <EventCard key={similarEvent.title} {...similarEvent} />
-                    ))}
-                </div>
+                    <div className="events">
+                        {similarEvents.length > 0 ? (
+                            similarEvents.map((similarEvent: IEvent) => (
+                                <EventCard key={(similarEvent as any)._id || similarEvent.slug || similarEvent.title} {...similarEvent} />
+                            ))
+                        ) : (
+                            <p>No similar events found.</p>
+                        )}
+                    </div>
             </div>
         </section>
     )

@@ -2,28 +2,42 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import connectDB from '@/lib/mongodb';
 import Event, { IEvent } from '@/database/event.model';
+import { isDbConfigured, findDevEventBySlug } from '@/lib/devFallback';
 
 // Define route params type for type safety
 type RouteParams = {
-  params: Promise<{
+  params: {
     slug: string;
-  }>;
+  };
 };
 
 /**
  * GET /api/events/[slug]
  * Fetches a single events by its slug
  */
-export async function GET(
-  req: NextRequest,
-  { params }: RouteParams
-): Promise<NextResponse> {
+export async function GET(req: NextRequest, { params }: RouteParams): Promise<NextResponse> {
   try {
-    // Connect to database
-    await connectDB();
-
-    // Await and extract slug from params
-    const { slug } = await params;
+    // Dev fallback: when no DB is configured, serve in-memory events
+    if (!isDbConfigured()) {
+      const dev = findDevEventBySlug(params.slug);
+      if (!dev) {
+        return NextResponse.json({ message: `Event with slug '${params.slug}' not found` }, { status: 404 });
+      }
+      return NextResponse.json({ message: 'Event fetched (dev fallback)', event: dev }, { status: 200 });
+    }
+    // Connect to database (if connect fails, fall back to dev store)
+    try {
+      await connectDB();
+    } catch (connErr) {
+      console.warn('DB connect failed, using dev fallback for slug GET:', connErr?.message || connErr);
+      const dev = findDevEventBySlug(params.slug);
+      if (!dev) {
+        return NextResponse.json({ message: `Event with slug '${params.slug}' not found` }, { status: 404 });
+      }
+      return NextResponse.json({ message: 'Event fetched (dev fallback)', event: dev }, { status: 200 });
+    }
+    // Extract slug from params
+    const { slug } = params;
 
     // Validate slug parameter
     if (!slug || typeof slug !== 'string' || slug.trim() === '') {

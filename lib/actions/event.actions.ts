@@ -7,18 +7,21 @@ import connectDB from "../mongodb";
 export const getSimilarEventsBySlug = async (slug: string)=>{
     try {
         await connectDB()
-        const event = await Event.findOne<IEvent>({slug});//<IEvent> tells typescript that mongoose returns the object in IEvent type.
-        return await Event.find<IEvent[]>({//similar here.
-        _id: { $ne: event?._id },
-        tags: { $in: event?.tags }
-        }).lean<IEvent[]>();//similar thing with lean, the reason we're using lean is that where we're using similarEvents we're treating them as plain js objects.
+        const event = await Event.findOne({ slug }).lean();
+        if (!event || !Array.isArray(event.tags) || event.tags.length === 0) return [];
+
+        return await Event.find({
+            _id: { $ne: event._id },
+            tags: { $in: event.tags }
+        }).lean();
         // but mongoose directly doesn't return js objects instead it return mongoose documents, and that's why we're using lean() to make them plain js Objects.
         //returning similar events. whose id and tags are checked.
 
 
         
     } catch (error) {
-        return []//return empty array as we weren't able to fetch any similar events.
+        console.error('getSimilarEventsBySlug error', error);
+        return [];//return empty array as we weren't able to fetch any similar events.
     }
 }
 // with server actions we don't need to parse json, we don't need to return nextresponse and json, we don't need to make fetch calls to the frontend.

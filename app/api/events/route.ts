@@ -26,24 +26,25 @@ export async function POST(req: NextRequest) {
     // Dev fallback: if DB not configured, store event in-memory so frontend/dev can continue
     if (!isDbConfigured()) {
       const formData = await req.formData();
-      const entries = Object.fromEntries(formData.entries()) as Record<string, any>;
+      const entries = Object.fromEntries(formData.entries()) as Record<string, FormDataEntryValue>;
       // parse arrays
       let tags: string[] = [];
       let agenda: string[] = [];
       try { if (typeof entries.tags === 'string') tags = JSON.parse(entries.tags); } catch { tags = []; }
       try { if (typeof entries.agenda === 'string') agenda = JSON.parse(entries.agenda); } catch { agenda = []; }
+      const toStr = (v?: FormDataEntryValue) => (typeof v === 'string' ? v : v instanceof File ? undefined : v ? String(v) : undefined);
       const devEvent = createDevEvent({
-        title: entries.title,
-        description: entries.description,
-        overview: entries.overview,
-        venue: entries.venue,
-        location: entries.location,
-        mode: entries.mode,
-        audience: entries.audience,
+        title: toStr(entries.title),
+        description: toStr(entries.description),
+        overview: toStr(entries.overview),
+        venue: toStr(entries.venue),
+        location: toStr(entries.location),
+        mode: toStr(entries.mode),
+        audience: toStr(entries.audience),
         tags,
         agenda,
         image: '/icons/logo.png',
-        slug: entries.slug || entries.title?.toString().toLowerCase().replace(/\s+/g, '-')
+        slug: toStr(entries.slug) || (toStr(entries.title) || '')?.toLowerCase().replace(/\s+/g, '-')
       });
       return NextResponse.json({ message: 'Event created (dev fallback)', event: devEvent }, { status: 201 });
     }
@@ -51,34 +52,35 @@ export async function POST(req: NextRequest) {
     try {
       await connectDB();
     } catch (connErr) {
-      console.warn('DB connect failed, using dev fallback for POST:', connErr?.message || connErr);
+      console.warn('DB connect failed, using dev fallback for POST:', String(connErr));
       const formData = await req.formData();
-      const entries = Object.fromEntries(formData.entries()) as Record<string, any>;
+      const entries = Object.fromEntries(formData.entries()) as Record<string, FormDataEntryValue>;
       let tags: string[] = [];
       let agenda: string[] = [];
       try { if (typeof entries.tags === 'string') tags = JSON.parse(entries.tags); } catch { tags = []; }
       try { if (typeof entries.agenda === 'string') agenda = JSON.parse(entries.agenda); } catch { agenda = []; }
+      const toStr = (v?: FormDataEntryValue) => (typeof v === 'string' ? v : v instanceof File ? undefined : v ? String(v) : undefined);
       const devEvent = createDevEvent({
-        title: entries.title,
-        description: entries.description,
-        overview: entries.overview,
-        venue: entries.venue,
-        location: entries.location,
-        mode: entries.mode,
-        audience: entries.audience,
+        title: toStr(entries.title),
+        description: toStr(entries.description),
+        overview: toStr(entries.overview),
+        venue: toStr(entries.venue),
+        location: toStr(entries.location),
+        mode: toStr(entries.mode),
+        audience: toStr(entries.audience),
         tags,
         agenda,
         image: '/icons/logo.png',
-        slug: entries.slug || entries.title?.toString().toLowerCase().replace(/\s+/g, '-')
+        slug: toStr(entries.slug) || (toStr(entries.title) || '')?.toLowerCase().replace(/\s+/g, '-')
       });
       return NextResponse.json({ message: 'Event created (dev fallback)', event: devEvent }, { status: 201 });
     }
 
     const formData = await req.formData();
-    let event: Record<string, any> = {};
+    let event: Record<string, FormDataEntryValue> = {};
     try {
-      event = Object.fromEntries(formData.entries());
-    } catch (err) {
+      event = Object.fromEntries(formData.entries()) as Record<string, FormDataEntryValue>;
+    } catch {
       return NextResponse.json({ message: 'Invalid form data' }, { status: 400 });
     }
 
@@ -97,18 +99,18 @@ export async function POST(req: NextRequest) {
     try {
       const rawTags = formData.get('tags');
       if (typeof rawTags === 'string') tags = JSON.parse(rawTags);
-    } catch (err) {
+    } catch {
       tags = [];
     }
     try {
       const rawAgenda = formData.get('agenda');
       if (typeof rawAgenda === 'string') agenda = JSON.parse(rawAgenda);
-    } catch (err) {
+    } catch {
       agenda = [];
     }
 
     // Upload to Cloudinary using upload_stream
-    const uploadResult = await new Promise<any>((resolve, reject) => {
+    const uploadResult = await new Promise<unknown>((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream({ resource_type: 'image', folder: 'events' }, (error, result) => {
         if (error) return reject(error);
         resolve(result);
@@ -116,7 +118,15 @@ export async function POST(req: NextRequest) {
       stream.end(buffer);
     });
 
-    event.image = uploadResult?.secure_url || '';
+    // type-guard uploadResult and extract secure_url if present
+    let secureUrl: string | undefined;
+    if (uploadResult && typeof uploadResult === 'object') {
+      const maybe = uploadResult as Record<string, unknown>;
+      const val = maybe['secure_url'];
+      if (typeof val === 'string') secureUrl = val;
+    }
+
+    event.image = secureUrl || '';
 
     const createdEvent = await Event.create({ ...event, tags, agenda });
 
@@ -139,7 +149,7 @@ export async function GET() {
     try {
       await connectDB();
     } catch (connErr) {
-      console.warn('DB connect failed, using dev fallback for GET:', connErr?.message || connErr);
+      console.warn('DB connect failed, using dev fallback for GET:', String(connErr));
       const events = listDevEvents();
       return NextResponse.json({ message: 'Events fetched (dev fallback)', events }, { status: 200 });
     }

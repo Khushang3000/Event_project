@@ -127,8 +127,8 @@ const EventDetails = async ({ params }: { params: { slug: string } }) => {
                 <h2>Similar Events</h2>
                     <div className="events">
                         {similarEvents.length > 0 ? (
-                            similarEvents.map((similarEvent: IEvent) => (
-                                <EventCard key={(similarEvent as any)._id || similarEvent.slug || similarEvent.title} {...similarEvent} />
+                            similarEvents.map((similarEvent: IEvent, idx: number) => (
+                                <EventCard key={similarEvent.slug || similarEvent.title || idx} {...similarEvent} />
                             ))
                         ) : (
                             <p>No similar events found.</p>

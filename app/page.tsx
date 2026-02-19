@@ -72,7 +72,7 @@ const page = async () => {
   // we're creating a seperate component cuz button is associated with event listeners and they gotta happen on the client side.
   return (
     <section>
-      <h1 className="text-center">The hub for every dev <br/> Event You Can't Miss</h1>
+      <h1 className="text-center">The hub for every dev <br/> Event You Can&apos;t Miss</h1>
       <p className="text-center mt-5">Hackathons, Meetups and Conferences. All in one place.</p>
 
       <ExploreBtn />
@@ -80,8 +80,8 @@ const page = async () => {
       <div className="mt-20 space-y-7">
         <h3>Featured Events</h3>
         <ul className="events w-fit h-fit">
-          {events && events.length > 0 && events.map((event: IEvent) => (
-            <li key={(event as any)._id || event.slug || event.title} className="w-fit h-fit list-none">
+          {events && events.length > 0 && events.map((event: IEvent, idx: number) => (
+            <li key={event.slug || event.title || idx} className="w-fit h-fit list-none">
               <EventCard {...event} />
             </li>
           ))}

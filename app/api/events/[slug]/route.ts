@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import connectDB from '@/lib/mongodb';
-import Event, { IEvent } from '@/database/event.model';
+import Event from '@/database/event.model';
 import { isDbConfigured, findDevEventBySlug } from '@/lib/devFallback';
 
 // Define route params type for type safety
 type RouteParams = {
-  params: {
-    slug: string;
-  };
+  params: Promise<{ slug: string }>;
 };
 
 /**
@@ -17,11 +15,13 @@ type RouteParams = {
  */
 export async function GET(req: NextRequest, { params }: RouteParams): Promise<NextResponse> {
   try {
+    // resolve params in case Next provides them as a Promise
+    const resolvedParams = await params;
     // Dev fallback: when no DB is configured, serve in-memory events
     if (!isDbConfigured()) {
-      const dev = findDevEventBySlug(params.slug);
+      const dev = findDevEventBySlug(resolvedParams.slug);
       if (!dev) {
-        return NextResponse.json({ message: `Event with slug '${params.slug}' not found` }, { status: 404 });
+        return NextResponse.json({ message: `Event with slug '${resolvedParams.slug}' not found` }, { status: 404 });
       }
       return NextResponse.json({ message: 'Event fetched (dev fallback)', event: dev }, { status: 200 });
     }
@@ -29,15 +29,15 @@ export async function GET(req: NextRequest, { params }: RouteParams): Promise<Ne
     try {
       await connectDB();
     } catch (connErr) {
-      console.warn('DB connect failed, using dev fallback for slug GET:', connErr?.message || connErr);
-      const dev = findDevEventBySlug(params.slug);
+      console.warn('DB connect failed, using dev fallback for slug GET:', String(connErr));
+      const dev = findDevEventBySlug(resolvedParams.slug);
       if (!dev) {
-        return NextResponse.json({ message: `Event with slug '${params.slug}' not found` }, { status: 404 });
+        return NextResponse.json({ message: `Event with slug '${resolvedParams.slug}' not found` }, { status: 404 });
       }
       return NextResponse.json({ message: 'Event fetched (dev fallback)', event: dev }, { status: 200 });
     }
     // Extract slug from params
-    const { slug } = params;
+    const { slug } = resolvedParams;
 
     // Validate slug parameter
     if (!slug || typeof slug !== 'string' || slug.trim() === '') {
